@@ -6,7 +6,7 @@ import 'bootstrap/dist/css/bootstrap.min.css'
 import 'bootstrap/dist/js/bootstrap.bundle.min.js'
 import { CartProvider } from './context/CartContext.jsx'
 import { Provider } from 'react-redux'
-import Store from './Redux/Store.jsx'
+import { store } from './Redux/Store.jsx'
 // import App1 from './App1.jsx'
 
 const rootElement = document.getElementById('root')
@@ -16,12 +16,12 @@ if (!rootElement) {
 }
 
 createRoot(rootElement).render(
-<Provider store={Store}>
+  <Provider store={store}>
     <BrowserRouter>
-    <CartProvider>
-      <App />
-      {/* <App1 /> */}
-    </CartProvider>
-  </BrowserRouter>
-</Provider>
+      <CartProvider>
+        <App />
+        {/* <App1 /> */}
+      </CartProvider>
+    </BrowserRouter>
+  </Provider>
 )

@@ -38,9 +38,12 @@ export const Dashboard=()=>{
     }
     
     return (<>
+        <title>Dashboard</title>
+        <meta name="description" content="users dashboard"/>
         <div className="row">
-            <div className="col-4">
-                <input type="text" value={search} className="form-control m-3 text-center" onChange={handleData}/>
+            <div className="col-4 d-flex align-items-center gap-2">
+                <input type="text" value={search} className="form-control text-center" onChange={handleData}/>
+                <button className="btn-close flex-shrink-0" aria-label="close" type="button" onClick={()=>setSearch('')}></button>
             </div>
         </div>
 

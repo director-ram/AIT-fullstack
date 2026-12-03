@@ -3,22 +3,32 @@
 // which helps to avoid uneccassary re-renders
 // it remembers the function defination of a component when it gets updates until unless dependency changes.
 
-import axios from "axios";
 import { useCallback } from "react";
 import { useEffect } from "react";
 import { useMemo } from "react";
 import { useState } from "react";
 import "./UserList.css";
-import Loader from "../../components/Loaders/Loader";
+import api from "../../api/axiosInstance";
 
 export default function UserList() {
   let [users, setUsers] = useState([]);
   let [search, setSearch] = useState("");
+  let [saveError,setSaveError] = useState('');
+  let [savingId,setSavingId]=useState(null);
 
+  //to fetch users
   useEffect(() => {
     async function fetch() {
-      let { data } = await axios.get("https://dummyjson.com/user");
-      setUsers(data.users);
+     try{
+        let { data } = await api.get('/users');
+        setUsers(data.users);
+     }
+     catch(error){
+      console.log("Failed to fetch...",error)
+     }
+     finally{
+      console.log("fetching operation completed!")
+     }
     }
     fetch();
   }, []);
@@ -33,6 +43,26 @@ export default function UserList() {
     setSearch(e.target.value);
   }, []);
 
+//to save and update user
+const handleSave = async (user)=>{
+  setSaveError('');
+  setSavingId(user.id)
+
+  try{
+    const {data} = await api.put(`users/${user.id}`,user)
+    setUsers(current=> current.map(item =>(item.id === user.id ? {...item,...data}:item)));
+    return true;
+  }
+  catch(error){
+    console.error("Failed to update: ",error)
+    setSaveError("Could not save changes, please try again!")
+    return false;
+  }
+  finally{
+    setSavingId(null)
+    console.log("User updated")
+  }
+}
 
 //to delete
 let handleDelete = useCallback((id)=>{
@@ -46,6 +76,7 @@ let handleChangeFirstName = useCallback((id, value) => {
       user.id === id ? { ...user, firstName: value } : user,
     ),
   );
+
 }, []);
 
 let handleChangeLastName = useCallback((id, value) => {
@@ -71,6 +102,20 @@ let handleChangePhone = useCallback((id, value) => {
     ),
   );
 }, []);
+
+let handleChangeGender = useCallback((id,value)=>{
+  setUsers(currUsers=> 
+    currUsers.map(user=>
+      user.id === id ? {...user, gender: value}: user
+  ));
+},[])
+
+let handleChangeMaidenName = useCallback((id,value)=>{
+  setUsers(currUsers=>
+    currUsers.map(user=> 
+      user.id === id ? {...user,maidenName:value}:user
+    ))
+},[])
 
   return (
     <>
@@ -104,6 +149,7 @@ let handleChangePhone = useCallback((id, value) => {
                   <th>First Name</th>
                   <th>Last Name</th>
                   <th>Email</th>
+                  <th>Gender</th>
                   <th className="phone-cell">Phone</th>
                   <th>Edit</th>
                   <th>Delete</th>
@@ -116,6 +162,7 @@ let handleChangePhone = useCallback((id, value) => {
                     <td>{users.firstName}</td>
                     <td>{users.lastName}</td>
                     <td>{users.email}</td>
+                    <td>{users.gender}</td>
                     <td className="phone-cell">{users.phone}</td>
                     <td>
                       <button
@@ -141,8 +188,10 @@ let handleChangePhone = useCallback((id, value) => {
                         <div className="dialog-body">
                           <input type="text" value={users.firstName} className="form-control p-2 my-2 text-center text-warning" onChange={(e)=>handleChangeFirstName(users.id,e.target.value)}/>
                           <input type="text" value={users.lastName} className="form-control p-2 my-2 text-center text-warning"onChange={(e)=>handleChangeLastName(users.id,e.target.value)}/>
+                          <input type="text" value={users.maidenName} className="form-control p-2 my-2 text-center text-warning" onChange={(e)=>handleChangeMaidenName(users.id,e.target.value)}/>
                           <input type="text" value={users.email} className="form-control p-2 my-2 text-center text-warning" onChange={(e)=>handleChangeEmail(users.id,e.target.value)}/>
                           <input type="text" value={users.phone} className="form-control p-2 my-2 text-center text-warning" onChange={(e)=>handleChangePhone(users.id,e.target.value)}/>
+                          <input type="text" value={users.gender} className="form-control p-2 my-2 text-center text-warning" onChange={(e)=>handleChangeGender(users.id,e.target.value)}/>
                         </div>
                         <div className="dialog-footer p-4 m-3">
                           <button
@@ -156,13 +205,17 @@ let handleChangePhone = useCallback((id, value) => {
                           </button>
                           <button
                             type="button"
+                            disabled={savingId === users.id}
                             className="btn btn-primary mx-3"
-                            onClick={(event) =>
-                              event.currentTarget.closest("dialog").close()
+                            onClick={async (event) =>{
+                              const dialog = event.currentTarget.closest("dialog");
+                              if(await handleSave(users)) dialog?.close();
+                            }
                             }
                           >
-                            Save changes
+                           {savingId === users.id ? "saving...":"save changes"}
                           </button>
+                          {saveError && <p role="alert">{saveError}</p>}
                         </div>
                       </dialog>
                     </td>
@@ -170,7 +223,7 @@ let handleChangePhone = useCallback((id, value) => {
                       <button className="btn btn-danger" onClick={()=>handleDelete(users.id)}>Delete</button>
                     </td>
                   </tr>
-                )): <Loader/>}
+                )): <h4 className="text-warning text-center">No Such User Found!!</h4>}
               </tbody>
             </table>
           </div>
