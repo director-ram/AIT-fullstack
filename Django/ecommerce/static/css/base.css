@@ -1,0 +1,27 @@
+
+body{
+    background-color: bisque;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+:root{
+    scrollbar-gutter: auto;
+}
+
+.site-footer{
+    width: 100%;
+    margin-top: auto;
+    background-color: #181b1e;
+    color: #f8f9fa;
+}
+
+.site-footer-content{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+    text-align: center;
+}

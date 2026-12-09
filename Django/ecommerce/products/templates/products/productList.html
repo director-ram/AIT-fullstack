@@ -1,0 +1,23 @@
+{% extends 'base.html'%}
+{%load static %}
+{%block css%}
+<link rel="stylesheet" href="{% static 'products/css/productsList.css' %}">
+{%endblock%}
+{%block title%}products{%endblock%}
+{%block body%}
+<div class='d-flex flex-wrap  justify-center items-center'>
+    {%for item in products%}
+    <div class="card col-4 mx-2 my-4 border-danger" style="width: 18rem;">
+      <div class="card-body m-2 text-center">
+        {{forloop.counter}}
+        <img src="https://media.istockphoto.com/id/2212665802/photo/close-up-on-laptop-with-white-blank-isolated-screen-display-on-table-over-the-luxury-private.jpg?b=1&s=612x612&w=0&k=20&c=YX_iRwhk2sG5TDmU9VpSITEGCwMgcm3YuXoZAuduIJs=" class="card-img shadow-2" alt="{{item.name}}" width='100px' height="150px">
+        <h3 id="title" class="mt-2 mb-0 text-primary text-center">{{item.title | title}}</h3>
+        <p id="desc" class="card-text fg-1 text-center text-info">{{item.description | lower}}</p>
+        <div class="d-flex justify-content-center">
+          <a class="btn btn-secondary border-none rounded p-3" href="{% url 'product_detail' item.id %}">show</a>
+        </div>
+      </div>
+  </div>
+    {%endfor%}
+</div>
+{%endblock%}
